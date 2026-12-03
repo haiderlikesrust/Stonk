@@ -42,6 +42,16 @@ function WatchLink() {
   );
 }
 
+const X_URL = "https://x.com/sigilstonkfun";
+
+function XLink() {
+  return (
+    <a href={X_URL} target="_blank" rel="noopener noreferrer" aria-label="Sigil on X (@sigilstonkfun)" title="@sigilstonkfun on X" className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-raised hover:border-gold/60">
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" /></svg>
+    </a>
+  );
+}
+
 function NavLinks({ pathname, compact }: { pathname: string; compact?: boolean }) {
   const active = (href: string) => (href === "/" ? pathname === "/" || pathname.startsWith("/token") : pathname.startsWith(href));
   return (
@@ -74,6 +84,7 @@ export function SiteHeader() {
           <Suspense fallback={<NavLinks pathname="" />}><ActiveNav /></Suspense>
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <XLink />
           <WatchLink />
           <IdentityPill />
           <WalletButton />
