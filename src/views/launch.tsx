@@ -661,9 +661,6 @@ export function LaunchView() {
           {step === 1 && <ModeStep form={form} set={set} pairs={pairList?.pairs} pricing={pricing} pricingError={pricingError} pricingLoading={pricingLoading} legacy={legacy} onBack={() => setStep(0)} onNext={() => setStep(2)} />}
           {step === 2 && pair && <SealStep form={form} pair={pair} legacy={legacy} sealed={sealed} onSealed={(next) => { setSealed(next); if (legacy) setStep(3); }} onBack={() => { setSealed(null); setStep(1); }} onNext={() => setStep(3)} />}
           {step === 3 && pair && pricing && sealed && <LaunchStep form={form} pair={pair} pricing={pricing} legacy={legacy} sealed={sealed} onBack={() => setStep(2)} onDone={setDone} />}
-          <p className="mt-6 text-center text-xs text-muted">
-            The seal makes the launch proof post-quantum. The coin, your wallet and Solana still rely on Ed25519. <Link href="/docs#honest" className="text-gold hover:underline">Read what that means</Link>
-          </p>
         </>
       )}
     </>
