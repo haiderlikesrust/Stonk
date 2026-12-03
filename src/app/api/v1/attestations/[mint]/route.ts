@@ -5,7 +5,7 @@ import type { LogEntry } from "@/lib/log/types";
 import { isSolanaAddress } from "@/lib/pq/bytes";
 import { fail, HttpError, limit, ok, preflight } from "@/lib/server/http";
 import { imageHash } from "@/lib/server/images";
-import { gatewayUrl } from "@/lib/server/ipfs";
+import { fileLinks } from "@/lib/server/ipfs";
 import { sfRead } from "@/lib/stonkfun/server";
 
 export const OPTIONS = preflight;
@@ -33,8 +33,12 @@ export async function GET(request: Request, context: { params: Promise<{ mint: s
     const identities = await store.identitiesByKeys([...new Set(seals.map((seal) => seal.identityKey))]);
     const statusOf = (key: string) => identities.find((identity) => identity.identityKey === key)?.status ?? "active";
 
-    const attestations = (attestEntries as LogEntry<"launch.attest">[]).map((entry) => {
+    const proofs = attestEntries as LogEntry<"launch.attest">[];
+    // A proof is on IPFS or held by this site, depending on how the site stored files when it was sealed.
+    const links = await fileLinks(proofs.flatMap((entry) => (entry.body.ipfsCid ? [entry.body.ipfsCid] : [])));
+    const attestations = proofs.map((entry) => {
       const seal = seals.find((candidate) => candidate.seq === entry.seq);
+      const link = entry.body.ipfsCid ? links.get(entry.body.ipfsCid) : undefined;
       return {
         seq: entry.seq,
         entryHash: entry.entryHash,
@@ -46,7 +50,8 @@ export async function GET(request: Request, context: { params: Promise<{ mint: s
         counts: chosen?.seq === entry.seq,
         docHash: seal?.docHash ?? null,
         ipfsCid: entry.body.ipfsCid,
-        ipfsUrl: entry.body.ipfsCid ? gatewayUrl(entry.body.ipfsCid) : null,
+        ipfsUrl: link?.url ?? null,
+        proofStore: link?.store ?? null,
         attestation: entry.body.attestation,
       };
     });

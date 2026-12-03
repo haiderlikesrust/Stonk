@@ -384,7 +384,8 @@ function SealStep({ form, pair, legacy, sealed, onSealed, onBack, onNext }: {
           <div className="flex justify-between gap-4"><dt className="text-muted">One-time key</dt><dd>WOTS+ leaf {sealed.attestation.signatures.wots.leaf}, epoch {payload.epoch}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-muted">Signed</dt><dd>{new Date(payload.timestamp).toLocaleTimeString()}</dd></div>
         </dl>
-        {sealed.pinned.local && <div className="mx-auto mt-5 max-w-lg text-left"><Notice tone="gold" title="Development storage">No Pinata key is configured, so the image and metadata are held by this server and are not on IPFS. Do not launch a real coin like this.</Notice></div>}
+        {sealed.pinned.local && <div className="mx-auto mt-5 max-w-lg text-left"><Notice tone="gold" title="Development storage">No file storage is configured, so the image and metadata are held by this server for one day and are not on IPFS. Do not launch a real coin like this.</Notice></div>}
+        {sealed.pinned.store === "database" && <p className="mx-auto mt-5 max-w-lg text-left text-xs text-muted">The image and metadata are stored by Sigil and served from this site, not from IPFS.</p>}
         <div className="mt-7 flex justify-between">
           <Button variant="secondary" onClick={onBack}>Back (discards this seal)</Button>
           <Button onClick={onNext}>Continue to launch</Button>
@@ -423,7 +424,7 @@ function SealStep({ form, pair, legacy, sealed, onSealed, onBack, onNext }: {
       {phase !== "idle" && !legacy && (
         <ul className="mt-6 space-y-2" aria-live="polite">
           <li className="flex items-center justify-between rounded-xl border border-line px-4 py-2.5 text-sm">
-            <span>Pin image and metadata to IPFS</span>
+            <span>Store image and metadata</span>
             {phase === "pinning" ? <Spinner className="text-gold" /> : <span className="text-mint">✓</span>}
           </li>
           {ORDER.map((id) => (
