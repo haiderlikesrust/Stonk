@@ -1,0 +1,15 @@
+{
+  "name": "sigil-verifier",
+  "version": "1.0.0",
+  "description": "Offline verifier for Sigil launch proofs",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "sigil-verify": "verify.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@noble/post-quantum": "^0.7.1",
+    "@scure/base": "^2.4.0"
+  }
+}
