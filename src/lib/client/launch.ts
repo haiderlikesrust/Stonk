@@ -5,14 +5,14 @@ import { dropPendingSeal, savePendingSeal } from "@/lib/keys/storage";
 import type { Attestation, LaunchMode } from "@/lib/pq/types";
 import type { Transaction } from "@solana/web3.js";
 
-export type Pinned = { imageHash: string; imageCid: string; imageUri: string; metadataCid: string; metadataUri: string; local: boolean };
+export type Pinned = { imageHash: string; imageCid: string; imageUri: string; metadataCid: string; metadataUri: string; local: boolean; store?: "pinata" | "database" | "local-stand-in" };
 
 export type LaunchDetails = {
   name: string; symbol: string; description: string; image: File;
   website: string; twitter: string; telegram: string;
 };
 
-/** Pins the image and the metadata JSON. Returns the metadata link the mint will carry. */
+/** Stores the image and the metadata JSON. Returns the metadata link the mint will carry. */
 export async function pinLaunchFiles(details: LaunchDetails): Promise<Pinned> {
   const form = new FormData();
   form.set("image", details.image);

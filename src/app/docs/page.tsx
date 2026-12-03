@@ -69,7 +69,7 @@ export default function Page() {
             <ul className="list-disc space-y-1.5 pl-5">
               <li>The coin is an ordinary Solana token. Its mint, its pool and every trade are authorised by Ed25519 signatures, like everything else on Solana today.</li>
               <li>Your wallet is not upgraded. Whoever holds its key controls your funds and your creator fees, seal or no seal.</li>
-              <li>Nothing is written on chain by Sigil: no custom program, no memo. The proof lives in a public log and on IPFS.</li>
+              <li>Nothing is written on chain by Sigil: no custom program, no memo. The proof lives in a public log and as a public file stored under the hash of its contents: on IPFS, or held by Sigil.</li>
               <li>A seal says who launched a coin. It does not say the coin is safe, honest or a good idea.</li>
               <li>The link between a wallet and its post-quantum identity is made once, with the wallet&apos;s Ed25519 signature. That link is the classical step: Sigil cannot make it stronger than the wallet itself. Once made, only the post-quantum key can revoke the identity, so a stolen wallet key cannot quietly replace it.</li>
               <li>The log is run by Sigil. It is append-only and hash-chained so that edits are detectable by anyone who kept an earlier entry hash, but it is not a blockchain and has no independent witnesses yet.</li>
@@ -82,7 +82,7 @@ export default function Page() {
               <li><strong>Launch keys.</strong> The same seed yields an ML-DSA-65 key, a Falcon-512 key and a WOTS+ Merkle tree of 1,024 one-time keys. The identity key signs a certificate naming them.</li>
               <li><strong>Wallet link.</strong> Your wallet signs your identity key once, and your identity key signs your wallet. Each vouches for the other.</li>
               <li><strong>Seal.</strong> At launch the payload below is signed four times: WOTS+, SLH-DSA-128s, ML-DSA-65 and Falcon-512. All four must verify.</li>
-              <li><strong>Publish.</strong> The proof is pinned to IPFS and appended to the transparency log. Each log entry carries the hash of the entry before it.</li>
+              <li><strong>Publish.</strong> The proof is stored as a public file under the hash of its contents (on IPFS, or held by Sigil) and appended to the transparency log. Each log entry carries the hash of the entry before it.</li>
             </ol>
             <Code label="What a seal signs">{`{
   "v": 1, "type": "sigil.launch", "network": "solana-mainnet",
@@ -171,7 +171,7 @@ node verify.mjs sigil-proof-MINT.json`}</Code>
             <Rows
               head={["Route", "Returns"]}
               rows={[
-                [<Mono key="1">GET /api/v1/attestations/{"{mint}"}</Mono>, "Seal state, every proof filed for the mint with its log position and IPFS address, signed creator updates, and any copycat flag."],
+                [<Mono key="1">GET /api/v1/attestations/{"{mint}"}</Mono>, "Seal state, every proof filed for the mint with its log position and file address, signed creator updates, and any copycat flag."],
                 [<Mono key="2">GET /api/v1/seals?mints=a,b,c</Mono>, "Seal state for up to 100 mints."],
                 [<Mono key="3">GET /api/v1/launches</Mono>, <>Coins launched on Sigil. Query: <Mono>q</Mono>, <Mono>sort</Mono> (marketCap, newest, volume), <Mono>mode</Mono>, <Mono>status</Mono>, <Mono>category</Mono>, <Mono>quoteMint</Mono>, <Mono>creator</Mono>, <Mono>page</Mono>, <Mono>pageSize</Mono>.</>],
                 [<Mono key="4">GET /api/v1/launches/{"{mint}"}</Mono>, "One coin launched on Sigil. 404 for any other mint."],

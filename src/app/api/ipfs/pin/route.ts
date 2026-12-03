@@ -40,7 +40,8 @@ function sniff(bytes: Uint8Array): string | null {
 }
 
 /**
- * Pins the coin image, then the metadata JSON that points at it. Answers with
+ * Stores the coin image, then the metadata JSON that points at it: on IPFS, or in
+ * this site's database (see ipfsMode). Answers with
  * the metadata URI the launch transaction needs and the image hash the seal signs.
  */
 export async function POST(request: Request) {
@@ -93,6 +94,7 @@ export async function POST(request: Request) {
       metadataCid: pinnedMetadata.cid,
       metadataUri: pinnedMetadata.uri,
       local: pinnedImage.local,
+      store: pinnedImage.store,
     });
   } catch (error) {
     return fail(error);

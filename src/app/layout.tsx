@@ -11,7 +11,7 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["lati
 export const metadata: Metadata = {
   title: { default: "Sigil: every launch, sealed", template: "%s · Sigil" },
   description:
-    "A launchpad on Solana that seals every launch with four post-quantum signatures. Sigil makes the launch proof post-quantum, not the token, the wallet or Solana itself.",
+    "A launchpad on Solana that seals every launch with four post-quantum signatures.",
   applicationName: "Sigil",
 };
 

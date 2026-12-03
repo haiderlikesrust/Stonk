@@ -9,7 +9,7 @@
 - **Launch** a coin on StonkFun's LaunchLab in four steps: details, mode and quote pair, seal, launch. Standard, Holder Rewards (Token-2022 transfer tax) and Community Mode, against any launchable quote pair.
 - **Seal** each launch with four signatures from two families of mathematics: WOTS+ under a Merkle tree and SLH-DSA-128s (hash-based), ML-DSA-65 and Falcon-512 (lattice). All four must verify.
 - **Identity**: an SLH-DSA-128s master key made from fresh browser randomness, encrypted with a required passphrase, backed up as a 24-word phrase and a recovery file. The wallet signs it once to link the two.
-- **Transparency log**: every link, seal, creator update, key rotation and revocation is appended to a public hash-chained log in Postgres, and each proof is pinned to IPFS. No custom on-chain program and no memo.
+- **Transparency log**: every link, seal, creator update, key rotation and revocation is appended to a public hash-chained log in Postgres, and each proof is pinned to IPFS (or kept in the site's own database: see `SIGIL_FILE_STORE`). No custom on-chain program and no memo.
 - **Verify** any mint in the browser, step by step, or offline with the standalone [`verifier/`](verifier/README.md).
 - **Discover** lists only coins launched through Sigil: a coin appears once the launch Sigil built is on Solana, checked against the chain itself (the mint, and a LaunchLab pool naming the same coin, creator and platform). Two platform tokens are pinned on top: Sigil's own (set `SIGIL_TOKEN_MINT` once it exists) and StonkFun's, STONK.
 - Also: copycat flags, creator profiles, signed creator updates, creator fee claims, watchlists and alerts, a public read API and an embeddable badge.

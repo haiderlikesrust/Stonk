@@ -197,7 +197,7 @@ function Run({ attestation, logged, proofLog }: { attestation: Attestation; logg
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-semibold">What was signed</h3>
           <div className="flex flex-wrap gap-2">
-            {logged?.ipfsUrl && <a href={logged.ipfsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-xl border border-line bg-raised px-3 text-sm hover:border-gold/60">View on IPFS</a>}
+            {logged?.ipfsUrl && <a href={logged.ipfsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-xl border border-line bg-raised px-3 text-sm hover:border-gold/60">{logged.proofStore === "site" ? "Open proof" : "View on IPFS"}</a>}
             <Button variant="secondary" size="sm" onClick={() => downloadJson(`sigil-proof-${attestation.payload.mint}.json`, logged ? proofFile(logged) : { v: 1, type: "sigil.proof", attestation, log: proofLog })}>Download proof file</Button>
           </div>
         </div>

@@ -4,7 +4,10 @@ import type { Attestation } from "@/lib/pq/types";
 export type LoggedAttestation = {
   seq: number; entryHash: string; prevHash: string; bodyHash: string; loggedAt: string;
   creatorStatus: "pending" | "match" | "mismatch"; identityStatus: "active" | "revoked"; counts: boolean;
-  docHash: string | null; ipfsCid: string | null; ipfsUrl: string | null; attestation: Attestation;
+  docHash: string | null; ipfsCid: string | null; ipfsUrl: string | null;
+  /** Where `ipfsUrl` points: an IPFS gateway, or this site for proofs it holds itself. */
+  proofStore?: "ipfs" | "site" | null;
+  attestation: Attestation;
 };
 
 /** The downloadable proof file: the signed attestation plus where it sits in the log. */

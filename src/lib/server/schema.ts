@@ -273,3 +273,22 @@ create index if not exists sigil_launches_live on sigil_launches (launched_at de
 create index if not exists sigil_launches_creator on sigil_launches (creator) where status = 'live';
 create index if not exists sigil_launches_stale on sigil_launches (refreshed_at nulls first) where status = 'live';
 `;
+
+/**
+ * The file store: coin images, metadata JSON and seal proofs kept by this site
+ * instead of on IPFS (SIGIL_FILE_STORE=database). A row's key is the IPFS
+ * address its bytes would have, so a file can be pinned to IPFS later under the
+ * same address, and the server checks the bytes against the key before serving.
+ * Rows are written once and never changed: a launched coin's metadata link
+ * points here for good.
+ */
+export const FILES_SQL = /* sql */ `
+create table if not exists sigil_files (
+  cid          text primary key check (cid ~ '^b[a-z2-7]{20,80}$'),
+  content_type text    not null,
+  bytes        bytea   not null,
+  size         integer not null check (size > 0),
+  name         text    not null default '',
+  created_at   timestamptz not null default now()
+);
+`;

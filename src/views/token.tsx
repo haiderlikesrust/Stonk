@@ -71,7 +71,7 @@ function SealPanel({ report, mint }: { report: Report | undefined; mint: string 
           <div className="mt-4 flex flex-wrap gap-2">
             <LinkButton href={`/verify?mint=${mint}`} size="sm">Verify in your browser</LinkButton>
             <Button variant="secondary" size="sm" onClick={() => downloadJson(`sigil-proof-${mint}.json`, proofFile(logged))}>Download proof</Button>
-            {logged.ipfsUrl && <LinkButton href={logged.ipfsUrl} external variant="secondary" size="sm">Proof on IPFS</LinkButton>}
+            {logged.ipfsUrl && <LinkButton href={logged.ipfsUrl} external variant="secondary" size="sm">{logged.proofStore === "site" ? "Open proof" : "Proof on IPFS"}</LinkButton>}
           </div>
         </>
       )}

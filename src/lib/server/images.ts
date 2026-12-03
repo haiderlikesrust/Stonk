@@ -4,6 +4,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { STONKFUN_ORIGIN } from "@/lib/stonkfun/server";
 import { cacheGet, cacheSet } from "./cache";
+import { readSiteFile, siteFileCid } from "./ipfs";
 
 const MAX_BYTES = 3_000_000;
 const DAY = 24 * 60 * 60_000;
@@ -87,15 +88,17 @@ async function download(url: URL, redirects = 2): Promise<Uint8Array | null> {
  */
 export async function imageHash(raw: string | null | undefined, fetchIfMissing: boolean): Promise<string | null> {
   if (!raw) return null;
-  const url = resolveImageUrl(raw);
-  if (!url) return null;
-  const key = `imghash:${url.toString()}`;
+  // An image this site stores itself is read from the database, not downloaded from our own address.
+  const ownCid = siteFileCid(raw);
+  const url = ownCid ? null : resolveImageUrl(raw);
+  if (!ownCid && !url) return null;
+  const key = `imghash:${ownCid ?? url!.toString()}`;
   const cached = await cacheGet<{ hash: string | null }>(key);
   if (cached) return cached.hash;
   if (!fetchIfMissing) return null;
   let hash: string | null = null;
   try {
-    const bytes = await download(url);
+    const bytes = ownCid ? (await readSiteFile(ownCid))?.bytes : await download(url!);
     hash = bytes ? bytesToHex(sha256(bytes)) : null;
   } catch {
     hash = null;
