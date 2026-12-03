@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<rect width="48" height="48" rx="10" fill="#0B0F1A"/>
+<defs><clipPath id="h"><path d="M24 5 40.45 14.5v19L24 43 7.55 33.5v-19Z"/></clipPath></defs>
+<path d="M24 5 40.45 14.5v19L24 43 7.55 33.5v-19Z" fill="#F5B544" fill-opacity=".12"/>
+<g clip-path="url(#h)" stroke="#F5B544" stroke-opacity=".6" stroke-width="1">
+<path d="M10 0v48M17 0v48M24 0v48M31 0v48M38 0v48"/>
+<path d="M-4 15.9 52 48.2M-4 7.8 52 40.1M-4-.3 52 32M-4 24 52 56.3M-4-8.4 52 23.9"/>
+<path d="M52 15.9-4 48.2M52 7.8-4 40.1M52-.3-4 32M52 24-4 56.3M52-8.4-4 23.9"/>
+</g>
+<path d="M24 5 40.45 14.5v19L24 43 7.55 33.5v-19Z" fill="none" stroke="#F5B544" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M24 15.5 31.36 19.75v8.5L24 32.5l-7.36-4.25v-8.5Z" fill="#0B0F1A" stroke="#F5B544" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>
