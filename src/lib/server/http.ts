@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { LogError } from "@/lib/log/types";
 import { UpstreamError } from "@/lib/stonkfun/server";
@@ -41,6 +42,8 @@ export const preflight = () => new NextResponse(null, { status: 204, headers: CO
 
 /** Turns any thrown value into the one error shape the client understands. */
 export function fail(error: unknown, options: { cors?: boolean } = {}) {
+  // Next.js signals "this route runs at request time" by throwing: that one is the framework's to handle.
+  unstable_rethrow(error);
   let status = 500;
   let code = "internal";
   let message = "Something went wrong on our side. Try again.";

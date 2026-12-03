@@ -47,13 +47,20 @@ export const post = <T>(path: string, body: unknown): Promise<T> =>
   api<T>(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
 /** Path of a proxied StonkFun read. Undefined and empty values are left out. */
-export function sf(version: "v1" | "v2", path: string, query: Record<string, string | number | boolean | undefined | null> = {}): string {
+type Query = Record<string, string | number | boolean | undefined | null>;
+
+/** A query string from the values that are set: "?a=1&b=2", or "" when none are. */
+export function query(values: Query): string {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
+  for (const [key, value] of Object.entries(values)) {
     if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
   }
   const search = params.toString();
-  return `/api/sf/${version}/${path}${search ? `?${search}` : ""}`;
+  return search ? `?${search}` : "";
+}
+
+export function sf(version: "v1" | "v2", path: string, values: Query = {}): string {
+  return `/api/sf/${version}/${path}${query(values)}`;
 }
 
 /** What to show a person when a call fails. */

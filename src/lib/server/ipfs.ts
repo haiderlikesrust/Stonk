@@ -4,7 +4,7 @@ import { cacheGet, cacheSet } from "./cache";
 import { HttpError } from "./http";
 
 const PINATA_ENDPOINT = "https://api.pinata.cloud/pinning/pinFileToIPFS";
-const GATEWAY = (process.env.IPFS_GATEWAY ?? "https://ipfs.io/ipfs").replace(/\/$/, "");
+const GATEWAY = (process.env.IPFS_GATEWAY || "https://ipfs.io/ipfs").replace(/\/$/, "");
 
 export type IpfsMode = "pinata" | "local-stand-in" | "off";
 
@@ -40,7 +40,7 @@ export async function pinBytes(bytes: Uint8Array, name: string, contentType: str
       { contentType, data: Buffer.from(bytes).toString("base64") },
       24 * 60 * 60_000,
     );
-    const origin = (process.env.APP_ORIGIN ?? "http://localhost:3000").replace(/\/$/, "");
+    const origin = (process.env.APP_ORIGIN || "http://localhost:3000").replace(/\/$/, "");
     return { cid, uri: `${origin}/api/ipfs/${cid}`, local: true };
   }
 

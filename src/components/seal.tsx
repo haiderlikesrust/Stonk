@@ -54,19 +54,19 @@ export function Wordmark({ className }: { className?: string }) {
 const LOOK: Record<SealState, { label: string; tone: "mint" | "gold" | "warn" | "muted"; classes: string; meaning: string }> = {
   sealed: {
     label: "Sealed", tone: "mint", classes: "border-mint/45 bg-mint/10 text-mint",
-    meaning: "The creator signed this launch with four post-quantum algorithms, all four verify, and StonkFun names the same creator wallet.",
+    meaning: "The creator signed this launch with four post-quantum algorithms, all four verify, and Solana names the same creator wallet.",
   },
   pending: {
     label: "Seal pending", tone: "gold", classes: "border-gold/45 bg-gold/10 text-gold",
-    meaning: "A valid seal is in the log. Sigil is waiting for StonkFun to show who created this mint before confirming it.",
+    meaning: "A valid seal is in the log, but the launch itself has not landed on Solana yet.",
   },
   mismatch: {
     label: "Not the creator", tone: "warn", classes: "border-warn/45 bg-warn/10 text-warn",
-    meaning: "Someone filed a seal for this mint, but StonkFun names a different creator wallet. Treat it as unsealed.",
+    meaning: "Someone filed a seal for this mint, but a different wallet launched the coin. Treat it as unsealed.",
   },
   unsealed: {
     label: "Unsealed", tone: "muted", classes: "border-line text-muted",
-    meaning: "No post-quantum launch proof exists for this coin. That is true of most coins and says nothing else about it.",
+    meaning: "No post-quantum launch proof exists for this coin. Every coin launched outside Sigil is unsealed, and that says nothing else about it.",
   },
 };
 

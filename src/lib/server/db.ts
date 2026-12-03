@@ -15,7 +15,7 @@ export interface Database {
 function openPostgres(url: string): Database {
   const pool = new pg.Pool({
     connectionString: url,
-    max: Number(process.env.DATABASE_POOL_SIZE ?? 8),
+    max: Number(process.env.DATABASE_POOL_SIZE) || 8,
     connectionTimeoutMillis: 8_000,
     idleTimeoutMillis: 30_000,
     query_timeout: 15_000,
@@ -88,7 +88,7 @@ async function openEmbedded(directory: string): Promise<Database> {
 
 export async function openDatabase(
   url = process.env.DATABASE_URL,
-  directory = process.env.PGLITE_DIR ?? ".data/pglite",
+  directory = process.env.PGLITE_DIR || ".data/pglite",
 ): Promise<Database> {
   if (url) return openPostgres(url);
   if (process.env.DATABASE_REQUIRED === "true") {

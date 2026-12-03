@@ -200,13 +200,16 @@ const CONTROL = "h-11 w-full rounded-xl border border-line bg-ink px-3.5 text-sm
 
 export function Field({ label, hint, error, children, optional }: { label: string; hint?: ReactNode; error?: string | null; children: ReactNode; optional?: boolean }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 flex items-baseline justify-between gap-2 text-sm font-medium">
-        <span>{label}{optional && <span className="ml-1.5 font-normal text-muted">optional</span>}</span>
-      </span>
-      {children}
-      {error ? <span role="alert" className="mt-1.5 block text-xs text-warn">{error}</span> : hint ? <span className="mt-1.5 block text-xs text-muted">{hint}</span> : null}
-    </label>
+    <div>
+      {/* The hint sits outside the label, so the field's name is just its label. */}
+      <label className="block">
+        <span className="mb-1.5 flex items-baseline justify-between gap-2 text-sm font-medium">
+          <span>{label}{optional && <span className="ml-1.5 font-normal text-muted">optional</span>}</span>
+        </span>
+        {children}
+      </label>
+      {error ? <p role="alert" className="mt-1.5 text-xs text-warn">{error}</p> : hint ? <p className="mt-1.5 text-xs text-muted">{hint}</p> : null}
+    </div>
   );
 }
 

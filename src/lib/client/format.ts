@@ -5,7 +5,8 @@ const known = (value: number | null | undefined): value is number => typeof valu
 
 export function usd(value: number | null | undefined): string {
   if (!known(value)) return "–";
-  if (value !== 0 && Math.abs(value) < 0.01) return `$${value.toPrecision(3)}`;
+  if (value === 0) return "$0";
+  if (Math.abs(value) < 0.01) return `$${value.toPrecision(3)}`;
   if (Math.abs(value) < 1000) return `$${value.toFixed(2)}`;
   return `$${compact.format(value)}`;
 }

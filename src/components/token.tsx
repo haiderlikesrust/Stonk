@@ -117,11 +117,20 @@ export function Graduation({ token }: { token: Pick<Token, "status" | "graduatio
   );
 }
 
-export function TokenCard({ token, lookup }: { token: Token; lookup: SealLookup | undefined }) {
+const PIN_LABEL = {
+  sigil: { text: "Pinned · Sigil token", title: "Sigil's own platform token." },
+  stonk: { text: "Pinned · StonkFun token", title: "StonkFun's platform token. It was not launched on Sigil, so it has no seal." },
+} as const;
+
+/**
+ * `pinned` marks a platform token shown above the list. `sealable` is false for
+ * one that was not launched on Sigil: a seal cannot apply, so it shows no badge.
+ */
+export function TokenCard({ token, lookup, pinned, sealable = true }: { token: Token; lookup?: SealLookup | undefined; pinned?: keyof typeof PIN_LABEL; sealable?: boolean }) {
   const seal = lookup?.seals[token.mint];
   const change = token.market.priceChange24h;
   return (
-    <Link href={`/token/${token.mint}`} className="group flex flex-col gap-4 rounded-2xl border border-line bg-card p-4 transition hover:-translate-y-0.5 hover:border-gold/50">
+    <Link href={`/token/${token.mint}`} className={cx("group flex flex-col gap-4 rounded-2xl border bg-card p-4 transition hover:-translate-y-0.5 hover:border-gold/50", pinned ? "border-gold/40" : "border-line")}>
       <div className="flex items-start gap-3">
         <TokenImage src={token.imageUrl} symbol={token.symbol} />
         <div className="min-w-0 flex-1">
@@ -142,9 +151,10 @@ export function TokenCard({ token, lookup }: { token: Token; lookup: SealLookup 
       </dl>
       <Graduation token={token} />
       <div className="flex flex-wrap items-center gap-1.5">
-        <SealBadge state={lookup ? seal?.state ?? "unsealed" : undefined} />
+        {pinned && <Chip tone="gold" title={PIN_LABEL[pinned].title}>{PIN_LABEL[pinned].text}</Chip>}
+        {sealable && <SealBadge state={lookup ? seal?.state ?? "unsealed" : undefined} />}
         <ModeChips token={token} />
-        <CopycatChip flag={lookup?.copycats[token.mint]} />
+        {!pinned && <CopycatChip flag={lookup?.copycats[token.mint]} />}
       </div>
     </Link>
   );

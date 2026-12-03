@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { fail, HttpError, limit, readJson } from "@/lib/server/http";
 
-const RPC_URL = process.env.SOLANA_RPC_URL ?? "https://api.mainnet-beta.solana.com";
+const RPC_URL = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
 
 /** Only what a launch or a fee claim needs. Keeps the RPC key private and useless for anything else. */
 const METHODS = new Set([

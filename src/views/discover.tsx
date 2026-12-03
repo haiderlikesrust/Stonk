@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
-import { sf } from "@/lib/client/api";
+import { sf, query } from "@/lib/client/api";
 import { ago, count, short, usd } from "@/lib/client/format";
 import type { EntrySummary } from "@/lib/log/view";
-import type { PairList, Stats, TokenList } from "@/lib/stonkfun/types";
+import type { PairList, Token, TokenList } from "@/lib/stonkfun/types";
 import { SealMark } from "@/components/seal";
 import { TokenCard, TokenCardSkeleton, useSeals } from "@/components/token";
 import { Button, Card, Empty, Input, LinkButton, LoadError, Segmented, Select, Skeleton, Stat } from "@/components/ui";
@@ -21,6 +21,7 @@ const MODES = [
   { value: "", label: "All modes" },
   { value: "standard", label: "Standard" },
   { value: "reward", label: "Holder Rewards" },
+  { value: "community", label: "Community" },
 ];
 const STATUSES = [
   { value: "", label: "Any status" },
@@ -30,9 +31,13 @@ const STATUSES = [
 ];
 const PAGE_SIZE = 24;
 
+type LaunchpadStats = { launchpad: { launches: number; sealed: number; marketCapUsd: number; volume24hUsd: number } };
+type QuoteFacet = { mint: string; symbol: string; category: string | null; coins: number };
+type LaunchList = TokenList & { quotes: QuoteFacet[]; pinned: { kind: "sigil" | "stonk"; token: Token; launchedHere: boolean }[] };
+
 function Hero() {
-  const { data: stats } = useSWR<Stats>(sf("v1", "stats"), { refreshInterval: 60_000 });
-  const { data: head } = useSWR<{ counts: { seals: number; identities: number; entries: number } }>("/api/v1/log/head", { refreshInterval: 60_000 });
+  const { data } = useSWR<LaunchpadStats>("/api/v1/stats", { refreshInterval: 60_000 });
+  const stats = data?.launchpad;
   return (
     <section className="relative overflow-hidden rounded-3xl border border-line bg-card px-6 py-10 sm:px-10 sm:py-14">
       <SealMark size={360} className="pointer-events-none absolute -right-20 -top-16 opacity-[0.09]" />
@@ -55,10 +60,10 @@ function Hero() {
         </div>
       </div>
       <dl className="relative mt-10 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
-        <Stat label="Sealed launches" value={head ? count(head.counts.seals) : <Skeleton className="h-7 w-16" />} tone="mint" />
-        <Stat label="Coins on StonkFun" value={stats ? count(stats.tokens.total) : <Skeleton className="h-7 w-20" />} />
-        <Stat label="Total market cap" value={stats ? usd(stats.tokens.totalMarketCapUsd) : <Skeleton className="h-7 w-20" />} />
-        <Stat label="Volume 24h" value={stats ? usd(stats.tokens.totalVolume24hUsd) : <Skeleton className="h-7 w-20" />} />
+        <Stat label="Coins launched on Sigil" value={stats ? count(stats.launches) : <Skeleton className="h-7 w-16" />} />
+        <Stat label="Sealed" value={stats ? count(stats.sealed) : <Skeleton className="h-7 w-16" />} tone="mint" />
+        <Stat label="Market cap" value={stats ? usd(stats.marketCapUsd) : <Skeleton className="h-7 w-20" />} />
+        <Stat label="Volume 24h" value={stats ? usd(stats.volume24hUsd) : <Skeleton className="h-7 w-20" />} />
       </dl>
     </section>
   );
@@ -118,26 +123,33 @@ export function Discover() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft]);
 
-  const { data: pairList } = useSWR<PairList>(sf("v1", "pairs"), { dedupingInterval: 120_000 });
+  const { data, error, isLoading, mutate } = useSWR<LaunchList>(
+    `/api/v1/launches${query({ q, sort, mode, status, category, quoteMint, page, pageSize: PAGE_SIZE })}`,
+    { refreshInterval: 20_000, keepPreviousData: true },
+  );
+  // Filter choices are the quote tokens coins on Sigil actually use; StonkFun's pair list only supplies the labels.
+  const { data: pairList } = useSWR<PairList>(sf("v1", "pairs"), { dedupingInterval: 300_000 });
+  const facets = data?.quotes;
   const categories = useMemo(() => {
+    const labels = new Map((pairList?.pairs ?? []).map((pair) => [pair.category, pair.categoryLabel || pair.category]));
     const seen = new Map<string, { label: string; count: number }>();
-    for (const pair of pairList?.pairs ?? []) {
-      const entry = seen.get(pair.category) ?? { label: pair.categoryLabel || pair.category, count: 0 };
-      entry.count += 1;
-      seen.set(pair.category, entry);
+    for (const quote of facets ?? []) {
+      if (!quote.category) continue;
+      const entry = seen.get(quote.category) ?? { label: labels.get(quote.category) ?? quote.category, count: 0 };
+      entry.count += quote.coins;
+      seen.set(quote.category, entry);
     }
-    return [...seen.entries()].sort((a, b) => b[1].count - a[1].count);
-  }, [pairList]);
+    return [...seen.entries()].sort((x, y) => y[1].count - x[1].count);
+  }, [facets, pairList]);
   const quotes = useMemo(
-    () => (pairList?.pairs ?? []).filter((pair) => !category || pair.category === category).sort((a, b) => a.symbol.localeCompare(b.symbol)),
-    [pairList, category],
+    () => (facets ?? []).filter((quote) => !category || quote.category === category).sort((x, y) => x.symbol.localeCompare(y.symbol)),
+    [facets, category],
   );
-
-  const { data, error, isLoading, mutate } = useSWR<TokenList>(
-    sf("v1", "tokens", { q, sort, mode, status, category, quoteMint, page, pageSize: PAGE_SIZE }),
-    { refreshInterval: 20_000 },
-  );
-  const { data: lookup } = useSeals(data?.tokens);
+  // Pins sit above the unfiltered first page; a pinned coin launched here is not repeated below them.
+  const showPins = !(q || mode || status || category || quoteMint) && page === 1;
+  const pinned = showPins ? data?.pinned ?? [] : [];
+  const listed = (data?.tokens ?? []).filter((token) => !pinned.some((pin) => pin.token.mint === token.mint));
+  const { data: lookup } = useSeals(data ? [...pinned.filter((pin) => pin.launchedHere).map((pin) => pin.token), ...data.tokens] : undefined);
   const filtered = !!(q || mode || status || category || quoteMint);
   const totalPages = data?.pagination.totalPages ?? 1;
 
@@ -147,11 +159,11 @@ export function Discover() {
       <RecentlySealed />
       <section aria-label="Coins" className="mt-10">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-bold">Discover</h2>
+          <div><h2 className="text-2xl font-bold">Discover</h2><p className="mt-1 text-sm text-muted">Coins launched through Sigil. The Sigil and StonkFun platform tokens are pinned on top.</p></div>
           <Segmented label="Sort by" value={sort} onChange={(value) => set({ sort: value === "marketCap" ? "" : value })} options={[...SORTS]} />
         </div>
         <Card className="mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]">
-          <Input type="search" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Search name, ticker or mint" aria-label="Search coins" />
+          <Input type="search" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Search coins or creators" aria-label="Search coins" />
           <Select aria-label="Mode" value={mode} onChange={(event) => set({ mode: event.target.value })}>
             {MODES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </Select>
@@ -164,25 +176,31 @@ export function Discover() {
           </Select>
           <Select aria-label="Quote token" value={quoteMint} onChange={(event) => set({ quote: event.target.value })}>
             <option value="">Any quote token</option>
-            {quotes.map((pair) => <option key={pair.mint} value={pair.mint}>{pair.symbol} · {pair.name}</option>)}
+            {quotes.map((quote) => <option key={quote.mint} value={quote.mint}>{quote.symbol} ({quote.coins})</option>)}
           </Select>
         </Card>
+
+        {pinned.length > 0 && (
+          <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {pinned.map((pin) => <TokenCard key={pin.token.mint} token={pin.token} lookup={lookup} pinned={pin.kind} sealable={pin.launchedHere} />)}
+          </div>
+        )}
 
         {error && !data ? (
           <LoadError error={error} retry={() => mutate()} what="coins" />
         ) : isLoading && !data ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 9 }, (_, index) => <TokenCardSkeleton key={index} />)}</div>
-        ) : data && data.tokens.length === 0 ? (
-          <Empty title={filtered ? "No coins match these filters" : "No coins yet"} action={filtered ? <Button variant="secondary" onClick={() => { setDraft(""); router.replace(pathname, { scroll: false }); }}>Clear filters</Button> : <LinkButton href="/launch">Launch the first one</LinkButton>}>
-            {filtered ? "Try a different search, or widen the mode, status or quote filters." : "Coins launched through StonkFun appear here."}
+        ) : data && listed.length === 0 ? (
+          <Empty title={filtered ? "No coins match these filters" : pinned.some((pin) => pin.launchedHere) ? "No other coins launched on Sigil yet" : "No coins launched on Sigil yet"} action={filtered ? <Button variant="secondary" onClick={() => { setDraft(""); router.replace(pathname, { scroll: false }); }}>Clear filters</Button> : <LinkButton href="/launch">Launch the first one</LinkButton>}>
+            {filtered ? "Try a different search, or widen the mode, status or quote filters." : "Sigil lists only coins launched here. Yours can be the first."}
           </Empty>
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {data?.tokens.map((token) => <TokenCard key={token.mint} token={token} lookup={lookup} />)}
+              {listed.map((token) => <TokenCard key={token.mint} token={token} lookup={lookup} />)}
             </div>
             <div className="mt-6 flex items-center justify-between gap-3 text-sm text-muted">
-              <span>{count(data?.pagination.total)} coins · page {page} of {count(totalPages)}</span>
+              <span>{count(data?.pagination.total)} {data?.pagination.total === 1 ? "coin" : "coins"} · page {page} of {count(totalPages)}</span>
               <div className="flex gap-2">
                 <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => set({ page: page > 2 ? String(page - 1) : "" })}>Previous</Button>
                 <Button variant="secondary" size="sm" disabled={page >= totalPages} onClick={() => set({ page: String(page + 1) })}>Next</Button>
