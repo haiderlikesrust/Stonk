@@ -1,9 +1,9 @@
-import { getLogStore } from "@/lib/log";
+import { getDatabase, getLogStore } from "@/lib/log";
+import { creatorLookup } from "@/lib/launchpad/registry";
 import { findCopycats, sealSummaries, type CopycatCandidate } from "@/lib/log/service";
 import { isSolanaAddress } from "@/lib/pq/bytes";
 import { fail, HttpError, limit, ok, readJson } from "@/lib/server/http";
 import { imageHash } from "@/lib/server/images";
-import { sfCreatorOf } from "@/lib/stonkfun/server";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
 const MAX = 100;
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       throw new HttpError(400, "invalid_request", `Pass 1 to ${MAX} mint addresses, separated by commas.`);
     }
     const store = await getLogStore();
-    return ok({ seals: await sealSummaries(store, mints, sfCreatorOf) }, {}, { headers: CORS });
+    return ok({ seals: await sealSummaries(store, mints, creatorLookup(await getDatabase())) }, {}, { headers: CORS });
   } catch (error) {
     return fail(error, { cors: true });
   }
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     }
     const store = await getLogStore();
     const [seals, copycats] = await Promise.all([
-      sealSummaries(store, candidates.map((candidate) => candidate.mint), sfCreatorOf),
+      sealSummaries(store, candidates.map((candidate) => candidate.mint), creatorLookup(await getDatabase())),
       findCopycats(store, candidates),
     ]);
     return ok({ seals, copycats }, {}, { headers: CORS });

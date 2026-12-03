@@ -1,5 +1,6 @@
 import { canonicalBytes } from "@/lib/pq/canonical";
-import { getLogStore } from "@/lib/log";
+import { getDatabase, getLogStore } from "@/lib/log";
+import { getLaunch } from "@/lib/launchpad/registry";
 import {
   submitAttestation,
   submitLink,
@@ -32,6 +33,14 @@ export async function POST(request: Request, context: { params: Promise<{ action
     await limit(request, `log-${action}`, handler.perMinute);
     const body = await readJson(request, 200_000);
     const store = await getLogStore();
+    if (action === "attest") {
+      // A seal is a launch proof for a coin launched here, not a stamp for any coin.
+      const payload = (body as { attestation?: { payload?: { mint?: unknown; creator?: unknown } } })?.attestation?.payload;
+      const launch = typeof payload?.mint === "string" ? await getLaunch(await getDatabase(), payload.mint) : null;
+      if (!launch || launch.creator !== payload?.creator) {
+        throw new HttpError(403, "forbidden", "Sigil only seals coins launched through Sigil, by the wallet that launched them.");
+      }
+    }
     const pin =
       ipfsMode() === "off"
         ? undefined

@@ -1,8 +1,8 @@
-import { getLogStore } from "@/lib/log";
+import { getDatabase, getLogStore } from "@/lib/log";
+import { creatorLookup } from "@/lib/launchpad/registry";
 import { sealSummaries, type SealState } from "@/lib/log/service";
 import { isSolanaAddress } from "@/lib/pq/bytes";
 import { limit } from "@/lib/server/http";
-import { sfCreatorOf } from "@/lib/stonkfun/server";
 
 const LOOK: Record<SealState | "error", { label: string; color: string; width: number }> = {
   sealed: { label: "Sealed", color: "#3DDC97", width: 74 },
@@ -49,7 +49,7 @@ export async function GET(request: Request, context: { params: Promise<{ mint: s
     await limit(request, "badge", 240);
     const mint = (await context.params).mint.replace(/\.svg$/, "");
     if (!isSolanaAddress(mint)) return respond("error", 60);
-    const seals = await sealSummaries(await getLogStore(), [mint], sfCreatorOf);
+    const seals = await sealSummaries(await getLogStore(), [mint], creatorLookup(await getDatabase()));
     const state = seals[mint]?.state ?? "unsealed";
     return respond(state, state === "sealed" ? 300 : 30);
   } catch {

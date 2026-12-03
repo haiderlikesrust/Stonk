@@ -1,11 +1,12 @@
-import { getLogStore } from "@/lib/log";
+import { getDatabase, getLogStore } from "@/lib/log";
+import { creatorLookup } from "@/lib/launchpad/registry";
 import { findCopycats, pickSeal, refreshPendingSeals, summarizeSeal } from "@/lib/log/service";
 import type { LogEntry } from "@/lib/log/types";
 import { isSolanaAddress } from "@/lib/pq/bytes";
 import { fail, HttpError, limit, ok, preflight } from "@/lib/server/http";
 import { imageHash } from "@/lib/server/images";
 import { gatewayUrl } from "@/lib/server/ipfs";
-import { sfCreatorOf, sfRead } from "@/lib/stonkfun/server";
+import { sfRead } from "@/lib/stonkfun/server";
 
 export const OPTIONS = preflight;
 
@@ -21,7 +22,7 @@ export async function GET(request: Request, context: { params: Promise<{ mint: s
     const { mint } = await context.params;
     if (!isSolanaAddress(mint)) throw new HttpError(400, "invalid_request", "This is not a Solana address.");
     const store = await getLogStore();
-    const seals = await refreshPendingSeals(store, await store.sealsForMints([mint]), sfCreatorOf);
+    const seals = await refreshPendingSeals(store, await store.sealsForMints([mint]), creatorLookup(await getDatabase()));
     const summary = summarizeSeal(mint, seals);
     const chosen = pickSeal(seals);
 

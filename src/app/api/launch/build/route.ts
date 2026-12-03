@@ -10,6 +10,8 @@ import {
 } from "@/lib/solana/launchlab";
 import { rpc, RpcError } from "@/lib/solana/rpc";
 import { sfRead } from "@/lib/stonkfun/server";
+import { getDatabase } from "@/lib/log";
+import { addressInUse, getLaunch, recordBuild } from "@/lib/launchpad/registry";
 
 type Body = {
   creator?: unknown; mint?: unknown; quoteMint?: unknown; name?: unknown; symbol?: unknown; uri?: unknown;
@@ -48,6 +50,13 @@ export async function POST(request: Request) {
     const thick = body.curve === "thick";
     if (thick && mode === "community") {
       throw new HttpError(400, "invalid_request", "The $20K-start curve is offered for Standard and Holder Rewards only.");
+    }
+
+    // A launch needs a fresh mint address. This also keeps anyone from listing
+    // a coin that already exists as if it had been launched here.
+    const db = await getDatabase();
+    if ((await getLaunch(db, body.mint))?.status === "live" || (await addressInUse(body.mint))) {
+      throw new HttpError(409, "conflict", "This mint address is already in use on Solana. If your launch went through, open the coin's page. Otherwise seal again to get a fresh address.");
     }
 
     const [{ data: stats }, { data: pairs }, { data: pricing }] = await Promise.all([
@@ -99,6 +108,14 @@ export async function POST(request: Request) {
     } catch {
       simulation = null; // The dry run is a courtesy; the wallet simulates again before signing.
     }
+
+    // Only coins whose launch Sigil built are listed on Sigil. This note becomes
+    // a listing once the mint exists on chain.
+    await recordBuild(db, {
+      mint: body.mint, creator: body.creator, name: text(body.name).trim(), symbol: text(body.symbol).trim(),
+      metadataUri: text(body.uri), mode, taxBps: built.taxBps || null, quoteMint: pair.mint, quoteSymbol: pair.symbol,
+      quoteCategory: pair.category ?? null, pool: built.pool, platform: built.platform,
+    });
 
     return ok({
       transaction: encoded,

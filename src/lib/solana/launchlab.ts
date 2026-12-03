@@ -44,7 +44,7 @@ export type LaunchPricing = {
   communityMode?: { shareBps?: number; offeredOnThisQuote?: boolean };
 };
 
-export type LaunchPair = { mint: string; symbol: string; tokenProgram: string; launchable: boolean; launchLabReady: boolean; communityMode?: boolean };
+export type LaunchPair = { mint: string; symbol: string; tokenProgram: string; launchable: boolean; launchLabReady: boolean; communityMode?: boolean; category?: string };
 
 export type LaunchRequest = {
   creator: string;

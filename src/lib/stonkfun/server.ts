@@ -1,7 +1,7 @@
 import { cacheGet, cacheSet } from "@/lib/server/cache";
 import { QUERY_PARAMS, READ_ROUTES, WRITE_ROUTES, type Bucket } from "./routes";
 
-export const STONKFUN_ORIGIN = (process.env.STONKFUN_ORIGIN ?? "https://www.stonkfun.xyz").replace(/\/$/, "");
+export const STONKFUN_ORIGIN = (process.env.STONKFUN_ORIGIN || "https://www.stonkfun.xyz").replace(/\/$/, "");
 const BASE = { v1: `${STONKFUN_ORIGIN}/api/public/v1`, v2: `${STONKFUN_ORIGIN}/api/v2` } as const;
 const TIMEOUT_MS = 15_000;
 /** How long a response stays usable as a fallback after it stops being fresh. */
@@ -193,21 +193,4 @@ export async function sfWrite<T = unknown>(path: string, body: unknown): Promise
   );
   if (!response.ok) throw errorFrom(response.status, answer, response);
   return (answer as { data: T }).data;
-}
-
-/** Who StonkFun says created a mint. Null when it has no record of the mint yet. */
-export async function sfCreatorOf(mint: string): Promise<{ creator: string | null; createdAt: string | null } | null> {
-  try {
-    const { data } = await sfRead<{
-      token?: { creator?: string; createdAt?: string };
-      launch?: { creator?: string; createdAt?: string } | null;
-    }>("v1", `tokens/${mint}`);
-    return {
-      creator: data.launch?.creator ?? data.token?.creator ?? null,
-      createdAt: data.launch?.createdAt ?? data.token?.createdAt ?? null,
-    };
-  } catch (error) {
-    if (error instanceof UpstreamError && error.status === 404) return null;
-    throw error;
-  }
 }

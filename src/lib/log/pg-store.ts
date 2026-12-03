@@ -1,5 +1,5 @@
 import type { Database } from "@/lib/server/db";
-import { SCHEMA_SQL } from "@/lib/server/schema";
+import { LAUNCHPAD_SQL, SCHEMA_SQL } from "@/lib/server/schema";
 import {
   LogError,
   type AppendMeta,
@@ -95,6 +95,7 @@ export class PgLogStore implements LogStore {
   /** Creates or updates the tables and the append function. Safe on every start. */
   async migrate() {
     await this.db.exec(SCHEMA_SQL);
+    await this.db.exec(LAUNCHPAD_SQL);
   }
 
   private async read<T>(sql: string, params: unknown[], map: (row: any) => T): Promise<T[]> {

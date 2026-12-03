@@ -234,3 +234,42 @@ begin
 end;
 $fn$;
 `;
+
+/**
+ * The launchpad registry: every coin launched through Sigil, and nothing else.
+ * A row starts as 'built' when Sigil builds the launch transaction for a mint
+ * and becomes 'live' once that mint exists on chain. Only live rows are shown.
+ * The market columns are a recent copy of StonkFun's figures for the coin, kept
+ * here so the lists and totals can be sorted, filtered and summed.
+ */
+export const LAUNCHPAD_SQL = /* sql */ `
+create table if not exists sigil_launches (
+  mint             text primary key,
+  creator          text not null,
+  name             text not null,
+  symbol           text not null,
+  metadata_uri     text not null default '',
+  mode             text not null check (mode in ('standard', 'holder-rewards', 'community')),
+  tax_bps          integer,
+  quote_mint       text not null,
+  quote_symbol     text not null,
+  quote_category   text,
+  pool             text,
+  platform         text,
+  path             text not null default 'launchlab' check (path in ('launchlab', 'legacy')),
+  status           text not null default 'built' check (status in ('built', 'live')),
+  signature        text,
+  built_at         timestamptz not null default now(),
+  launched_at      timestamptz,
+  token            jsonb,
+  token_status     text,
+  market_cap_usd   double precision,
+  volume_24h_usd   double precision,
+  liquidity_usd    double precision,
+  refreshed_at     timestamptz
+);
+alter table sigil_launches add column if not exists platform text;
+create index if not exists sigil_launches_live on sigil_launches (launched_at desc) where status = 'live';
+create index if not exists sigil_launches_creator on sigil_launches (creator) where status = 'live';
+create index if not exists sigil_launches_stale on sigil_launches (refreshed_at nulls first) where status = 'live';
+`;
